@@ -1,500 +1,274 @@
-# LAPORAN PRAKTIKUM-2 TEORI GRAF
+# LAPORAN PRAKTIKUM 2 TEORI GRAF
 
 ## Penyelesaian Knight's Tour Menggunakan Backtracking dan Heuristik Warnsdorff
 
 **Kelompok 17 --- Kelas Teori Graf B**
 
-| Nama | NRP | 
-|-------|-----|
-| Muhammad Rivaldi Sholihin | 5025241188 | 
-| Rafael Mulia Wiratama Simarmata  | 5025241196 |
-| Aqil Syafiq Dzaky | 5025241200 |
+  No.   Nama                              NRP
+  ----- --------------------------------- ------------
+  1     Muhammad Rivaldi Sholihin         5025241188
+  2     Rafael Mulia Wiratama Simarmata   5025241196
+  3     Aqil Syafiq Dzaky                 5025241200
 
 ------------------------------------------------------------------------
 
-## Abstrak
-
-Knight's Tour merupakan persoalan pada papan catur yang meminta sebuah
-bidak kuda mengunjungi setiap kotak tepat satu kali. Laporan ini
-membahas penyelesaian Knight's Tour pada papan berukuran 8 × 8
-menggunakan algoritma Backtracking yang urutan kandidat langkahnya
-diarahkan oleh heuristik Warnsdorff. Papan dimodelkan sebagai graf
-dengan 64 simpul, sedangkan sisi menyatakan perpindahan kuda yang sah.
-Program mendukung Open Tour dan Closed Tour serta menyediakan
-visualisasi urutan kunjungan. Fokus pembahasan laporan adalah pemodelan
-graf, mekanisme pencarian, penerapan heuristik, validasi rute, dan
-analisis kompleksitas.
-
-**Kata kunci:** Knight's Tour, teori graf, Hamiltonian path, Hamiltonian
-cycle, Backtracking, Warnsdorff.
-
 ## 1. Pendahuluan
 
-### 1.1 Latar Belakang
+Knight's Tour adalah persoalan pada papan catur yang meminta bidak kuda
+mengunjungi seluruh 64 kotak tepat satu kali. Persoalan ini dapat
+dimodelkan menggunakan teori graf, dengan setiap kotak sebagai simpul
+dan setiap gerakan kuda yang sah sebagai sisi.
 
-Teori graf mempelajari objek yang terdiri atas simpul (vertex) dan sisi
-(edge) yang menghubungkan pasangan simpul. Banyak persoalan dapat
-direpresentasikan sebagai graf, termasuk persoalan lintasan pada papan
-catur.
+Program ini menyelesaikan Knight's Tour menggunakan **Backtracking**
+dengan bantuan **heuristik Warnsdorff**. Backtracking digunakan untuk
+mencoba pilihan langkah dan kembali ke langkah sebelumnya ketika menemui
+jalan buntu. Warnsdorff membantu menentukan urutan kotak yang dicoba
+agar pencarian lebih terarah.
 
-Knight's Tour adalah persoalan mencari urutan perpindahan bidak kuda
-sehingga seluruh kotak papan catur dikunjungi tepat satu kali. Persoalan
-ini berkaitan dengan pencarian lintasan Hamilton karena setiap simpul
-pada graf harus dikunjungi satu kali. Jika lintasan juga kembali ke
-simpul awal melalui satu sisi, rute tersebut merupakan siklus Hamilton.
+Program menyediakan dua jenis solusi: - **Open Tour:** kuda mengunjungi
+seluruh kotak satu kali tanpa harus kembali ke posisi awal. - **Closed
+Tour:** kuda mengunjungi seluruh kotak satu kali dan kotak terakhir
+dapat bergerak kembali ke posisi awal.
 
-Pencarian seluruh kemungkinan urutan langkah secara naif dapat
-berkembang sangat besar. Oleh karena itu, program ini menggunakan
-Backtracking untuk membangun dan membatalkan pilihan, serta heuristik
-Warnsdorff untuk menentukan urutan kandidat yang dicoba.
+## 2. Pemodelan Knight's Tour sebagai Graf
 
-### 1.2 Rumusan Masalah
+Papan catur 8 × 8 direpresentasikan sebagai graf:
 
-1.  Bagaimana merepresentasikan papan catur dan gerakan kuda sebagai
-    graf?
-2.  Bagaimana algoritma Backtracking menemukan urutan kunjungan seluruh
-    kotak?
-3.  Bagaimana heuristik Warnsdorff membantu menentukan kandidat langkah?
-4.  Bagaimana membedakan dan memvalidasi Open Tour serta Closed Tour?
+\[ G=(V,E) \]
 
-### 1.3 Tujuan
+-   \(V\) adalah 64 simpul yang mewakili kotak papan.
+-   \(E\) adalah sisi yang menghubungkan dua kotak jika kuda dapat
+    berpindah secara langsung.
 
-1.  Mengimplementasikan penyelesaian Knight's Tour pada papan 8 × 8.
-2.  Menerapkan Backtracking dengan urutan kandidat berdasarkan
-    Warnsdorff.
-3.  Memastikan setiap kotak dikunjungi tepat satu kali dan setiap
-    perpindahan sah.
-4.  Menyajikan proses dan hasil pencarian dalam bentuk visual.
-
-## 2. Dasar Teori dan Pemodelan Graf
-
-### 2.1 Representasi Graf
-
-Papan catur 8 × 8 direpresentasikan sebagai graf tak berarah:
-
-\[ G = (V,E) \]
-
-dengan: - (V) adalah himpunan 64 simpul yang masing-masing mewakili satu
-kotak papan. - (E) adalah himpunan sisi yang menghubungkan dua kotak
-apabila bidak kuda dapat berpindah secara langsung di antara keduanya.
-
-Setiap simpul diberi indeks dari 0 sampai 63. Pemetaan indeks ke baris
-dan kolom adalah:
-
-\[ r = `\lfloor `{=tex}i/8 `\rfloor`{=tex},`\qquad `{=tex}c = i
-`\bmod 8`{=tex} \]
-
-Sebagai contoh, indeks 0 mewakili A1 dan indeks 63 mewakili H8. Notasi
-ini merupakan representasi internal program; tampilan papan menggunakan
-koordinat catur.
-
-### 2.2 Gerakan Kuda
-
-Perpindahan kuda selalu berbentuk dua kotak pada satu sumbu dan satu
-kotak pada sumbu lainnya. Jika posisi saat ini ((c,r)), kandidat posisi
-berikutnya adalah:
-
-\[ (c',r')=(c+`\Delta `{=tex}c,r+`\Delta `{=tex}r) \]
-
-dengan kombinasi:
+Gerakan kuda berbentuk dua kotak ke satu arah dan satu kotak ke arah
+tegak lurus. Dari posisi ((c,r)), kemungkinan perpindahannya adalah:
 
 \[ (`\Delta `{=tex}c,`\Delta `{=tex}r)`\in`{=tex}
 {(`\pm1`{=tex},`\pm2`{=tex}),(`\pm2`{=tex},`\pm1`{=tex})} \]
 
-Kandidat hanya sah apabila:
+Perpindahan hanya dianggap sah jika posisi tujuan masih berada di dalam
+papan.
 
-\[ 0 `\leq `{=tex}c' \< 8,`\qquad 0`{=tex} `\leq `{=tex}r' \< 8 \]
+Program menyimpan hubungan antarkotak menggunakan **adjacency list**.
+Daftar ini berisi seluruh kotak yang dapat dicapai oleh kuda dari setiap
+posisi. Dengan begitu, algoritma dapat mengambil kandidat gerakan tanpa
+menghitung ulang pola gerakan kuda setiap kali melakukan pencarian.
 
-Dengan demikian, jumlah tetangga suatu simpul bergantung pada letaknya.
-Kotak di tepi atau sudut papan memiliki lebih sedikit kemungkinan
-gerakan dibandingkan kotak di bagian tengah.
+Dalam teori graf, Open Tour berkaitan dengan **lintasan Hamilton**,
+sedangkan Closed Tour berkaitan dengan **siklus Hamilton**.
 
-### 2.3 Adjacency List
+**\[PLACEHOLDER GAMBAR 1 --- Papan catur 8 × 8 dan contoh kemungkinan
+gerakan kuda dari satu kotak.\]**
 
-Program membangun daftar ketetanggaan (*adjacency list*) untuk seluruh
-64 kotak. Untuk setiap kotak, program menghitung seluruh perpindahan
-kuda yang masih berada di dalam batas papan, kemudian menyimpan indeks
-kotak tujuan yang sah.
-
-Struktur ini disimpan sebagai konstanta `ADJACENCY` di `solver.js`. Saat
-pencarian berlangsung, program cukup membaca daftar tetangga tersebut.
-Program tidak perlu menghitung ulang delapan pola gerakan kuda pada
-setiap pemanggilan pencarian.
-
-### 2.4 Hubungan dengan Lintasan dan Siklus Hamilton
-
--   **Open Tour** adalah lintasan Hamilton: semua simpul dikunjungi
-    tepat satu kali, tetapi simpul terakhir tidak diwajibkan terhubung
-    kembali ke simpul awal.
--   **Closed Tour** adalah siklus Hamilton: semua simpul dikunjungi
-    tepat satu kali dan simpul terakhir harus bertetangga dengan simpul
-    awal.
-
-Pada Closed Tour, sisi dari simpul terakhir ke simpul awal merupakan
-sisi penutup siklus. Simpul awal tidak dimasukkan kembali sebagai
-kunjungan kedua di dalam daftar rute.
-
-## 3. Algoritma yang Digunakan
+## 3. Algoritma Penyelesaian
 
 ### 3.1 Backtracking
 
-Backtracking merupakan teknik pencarian yang membangun solusi secara
-bertahap. Ketika suatu pilihan tidak dapat menghasilkan solusi yang
-memenuhi syarat, pilihan tersebut dibatalkan dan algoritma kembali ke
-keadaan sebelumnya untuk mencoba alternatif lain.
+Backtracking adalah metode pencarian yang mencoba solusi secara
+bertahap. Jika pilihan yang diambil tidak dapat menghasilkan solusi,
+algoritma membatalkan pilihan tersebut dan mencoba alternatif lain.
 
-Dalam Knight's Tour, keadaan pencarian terdiri atas: - `path`: urutan
-indeks kotak yang telah dipilih. - `visited`: penanda apakah sebuah
-kotak sudah dikunjungi. - `current`: kotak yang sedang ditempati kuda.
+Pada program ini, pencarian menggunakan tiga data utama: - `path`:
+menyimpan urutan kotak yang telah dikunjungi. - `visited`: menandai
+kotak yang sudah dikunjungi. - `current`: menyimpan posisi kuda saat
+ini.
 
-Secara umum, prosesnya adalah:
+Tahapan Backtracking:
 
-1.  Masukkan posisi awal ke `path`.
-2.  Tandai posisi awal pada `visited`.
-3.  Ambil tetangga dari kotak saat ini yang belum dikunjungi.
-4.  Urutkan kandidat berdasarkan heuristik Warnsdorff.
-5.  Pilih kandidat, tandai telah dikunjungi, dan tambahkan ke `path`.
-6.  Lanjutkan pencarian secara rekursif.
-7.  Jika cabang gagal, keluarkan kandidat dari `path` dan tandai kembali
-    sebagai belum dikunjungi.
-8.  Ulangi sampai ditemukan rute yang memenuhi kondisi atau seluruh
-    kandidat pada cabang tersebut habis.
+1.  Masukkan posisi awal ke dalam `path` dan tandai sebagai sudah
+    dikunjungi.
+2.  Cari kotak tetangga yang belum dikunjungi.
+3.  Urutkan kandidat menggunakan heuristik Warnsdorff.
+4.  Pilih salah satu kandidat, lalu masukkan ke `path`.
+5.  Lanjutkan pencarian dari posisi tersebut.
+6.  Jika tidak ditemukan solusi dari pilihan itu, hapus pilihan terakhir
+    dan tandai kotaknya sebagai belum dikunjungi.
+7.  Coba kandidat berikutnya sampai ditemukan solusi atau semua pilihan
+    habis.
 
-Langkah pembatalan pada tahap 7 merupakan inti Backtracking. Tanpa
-pembatalan keadaan, algoritma tidak dapat mencoba cabang alternatif
-secara benar.
+Proses kembali ke pilihan sebelumnya inilah yang disebut *backtracking*.
 
 ### 3.2 Heuristik Warnsdorff
 
-Warnsdorff adalah heuristik untuk mengurutkan kandidat langkah kuda.
-Prinsipnya adalah mendahulukan kotak tujuan yang mempunyai jumlah
-langkah lanjutan belum dikunjungi paling sedikit.
+Warnsdorff merupakan heuristik untuk menentukan urutan kandidat gerakan
+kuda. Aturannya adalah **mendahulukan kotak yang memiliki jumlah pilihan
+gerakan lanjutan paling sedikit**.
 
-Untuk setiap kandidat (v), program menghitung:
+Untuk setiap kandidat, program menghitung jumlah tetangga yang belum
+dikunjungi:
 
-\[ d\_{`\text{tersedia}`{=tex}}(v) = \|{u
-`\in `{=tex}Adj(v)`\mid `{=tex}visited\[u\]=false}\| \]
+\[ d(v)=\|{u`\in `{=tex}Adj(v)`\mid `{=tex}visited\[u\]=false}\| \]
 
-Kandidat kemudian diurutkan menaik berdasarkan nilai tersebut. Kandidat
-dengan pilihan lanjutan paling sedikit dicoba terlebih dahulu.
+Kandidat dengan nilai (d(v)) paling kecil akan dicoba terlebih dahulu.
 
-**Ilustrasi konsep:** misalkan dari posisi saat ini terdapat tiga
-kandidat: - Kandidat A mempunyai 5 langkah lanjutan. - Kandidat B
-mempunyai 2 langkah lanjutan. - Kandidat C mempunyai 3 langkah lanjutan.
+Contoh sederhana:
 
-Urutan percobaan Warnsdorff adalah B, C, kemudian A. Angka pada
-ilustrasi ini hanya contoh untuk menjelaskan aturan pengurutan, bukan
-hasil pengukuran dari satu eksekusi program.
+  Kandidat     Jumlah langkah lanjutan
+  ---------- -------------------------
+  A                                  5
+  B                                  2
+  C                                  3
 
-Intuisinya adalah kotak yang memiliki sedikit pilihan lebih berisiko
-sulit dijangkau jika ditunda terlalu lama. Dengan mengunjungi kotak
-semacam itu lebih awal, pencarian diarahkan untuk mengurangi kemungkinan
-meninggalkan kotak terisolasi pada bagian akhir.
+Urutan yang dicoba adalah B, C, lalu A.
 
-Warnsdorff **bukan pengganti Backtracking** dan tidak menjamin bahwa
-kandidat pertama selalu benar. Heuristik hanya menentukan urutan
-percobaan. Jika suatu pilihan gagal, Backtracking tetap mencoba kandidat
-berikutnya.
+Tujuannya adalah mengunjungi kotak yang memiliki pilihan terbatas lebih
+awal, sehingga tidak tertinggal dan sulit dijangkau pada akhir
+pencarian.
 
-### 3.3 Tie-break Acak yang Dapat Direproduksi
+Warnsdorff hanya membantu mengurutkan pilihan, bukan menjamin solusi.
+Jika pilihan pertama gagal, Backtracking tetap akan mencoba pilihan
+lainnya.
 
-Beberapa kandidat dapat memiliki nilai `onward` yang sama. Untuk
-menghindari urutan yang selalu identik pada kondisi seri, implementasi
-memberikan nilai `tieBreaker` dari fungsi pseudo-random
-`createRandom(seed)`.
+### 3.3 Pengurutan Saat Nilai Sama
 
-Seed dibentuk dari posisi awal, nomor percobaan, dan jenis tur. Karena
-generator menggunakan seed, urutan tie-break dapat direproduksi untuk
-kombinasi parameter yang sama. Nilai ini hanya dipakai ketika nilai
-`onward` sama; prioritas utama tetap jumlah langkah lanjutan.
+Jika beberapa kandidat memiliki jumlah langkah lanjutan yang sama,
+program menggunakan nilai pseudo-random dengan seed untuk menentukan
+urutannya. Penggunaan seed membuat urutan tersebut dapat diulang untuk
+parameter yang sama.
 
-Program menjalankan beberapa percobaan dengan seed berbeda apabila
-percobaan sebelumnya gagal. Batas bawaan pada implementasi adalah 24
-percobaan, dengan batas 2.000.000 node pencarian untuk setiap percobaan.
+Program juga membatasi pencarian dengan jumlah percobaan dan jumlah node
+agar proses tidak berjalan tanpa batas. Batas bawaan implementasi adalah
+24 percobaan dan 2.000.000 node per percobaan.
 
-### 3.4 Kondisi Berhenti
+## 4. Alur Kerja Program
 
-Pencarian mencapai kondisi lengkap ketika `path.length` sama dengan 64.
-
--   Untuk Open Tour, kondisi tersebut cukup untuk menyatakan pencarian
-    berhasil.
--   Untuk Closed Tour, program juga harus memastikan bahwa kotak
-    terakhir bertetangga dengan `startIndex`.
-
-Jika syarat Closed Tour tidak terpenuhi, cabang tersebut gagal dan
-algoritma melakukan backtracking.
-
-## 4. Alur Pseudocode
-
-### 4.1 Pseudocode Pencarian
+Secara sederhana, proses pencarian berjalan sebagai berikut:
 
 ``` text
-SOLVE(start, closed):
-    buat visited[64] bernilai false
-    path = [start]
-    visited[start] = true
-
-    SEARCH(current):
-        jika jumlah path = 64:
-            jika closed = false:
-                kembalikan BERHASIL
-            jika current bertetangga dengan start:
-                kembalikan BERHASIL
-            kembalikan GAGAL
-
-        candidates = tetangga current yang belum dikunjungi
-        urutkan candidates dengan Warnsdorff
-
-        untuk setiap next dalam candidates:
-            visited[next] = true
-            tambahkan next ke path
-
-            jika SEARCH(next) berhasil:
-                kembalikan BERHASIL
-
-            hapus next dari path
-            visited[next] = false
-
-        kembalikan GAGAL
-
-    jika SEARCH(start) berhasil:
-        kembalikan path
-    selain itu:
-        kembalikan TIDAK ADA SOLUSI
+Mulai
+  |
+Pilih posisi awal dan jenis tour
+  |
+Tandai posisi awal sebagai dikunjungi
+  |
+Apakah semua 64 kotak sudah dikunjungi?
+  | Tidak
+Cari tetangga yang belum dikunjungi
+  |
+Urutkan kandidat dengan Warnsdorff
+  |
+Pilih kandidat dan lanjutkan pencarian
+  |
+Apakah cabang menghasilkan solusi?
+  | Tidak
+Batalkan langkah terakhir (Backtracking)
+  |
+Coba kandidat berikutnya
+  |
+Jika semua kotak dikunjungi:
+  |
+Open Tour? ---- Ya ----> Solusi ditemukan
+  |
+  Tidak
+  |
+Apakah kotak terakhir terhubung ke awal?
+  | Ya
+Solusi Closed Tour ditemukan
+  |
+Selesai
 ```
 
-Pseudocode di atas menjelaskan alur inti. Implementasi aktual juga
-memiliki pengendalian jumlah percobaan, batas node per percobaan, serta
-tie-break pseudo-random.
+Pada implementasi, proses pencarian utama berada di `js/solver.js`.
+Fungsi `buildAdjacencyList()` membentuk daftar tetangga,
+`countAvailableMoves()` menghitung langkah lanjutan, dan fungsi
+pencarian rekursif mencoba serta membatalkan langkah.
 
-### 4.2 Pseudocode Pengurutan Warnsdorff
+**\[PLACEHOLDER GAMBAR 2 --- Screenshot tampilan program saat pengguna
+memilih posisi awal kuda.\]**
 
-``` text
-URUTKAN_KANDIDAT(current, visited):
-    candidates = tetangga current yang belum dikunjungi
+## 5. Validasi dan Pengujian
 
-    untuk setiap kandidat:
-        hitung jumlah tetangga kandidat
-        yang belum dikunjungi
-        berikan nilai tie-break
+Program memeriksa hasil pencarian menggunakan fungsi
+`validateKnightTour()`. Pemeriksaan meliputi:
 
-    urutkan berdasarkan:
-        1. jumlah langkah lanjutan terkecil
-        2. nilai tie-break terkecil
+1.  Rute berisi tepat 64 posisi.
+2.  Posisi pertama sesuai dengan posisi awal yang dipilih.
+3.  Tidak ada kotak yang dikunjungi lebih dari satu kali.
+4.  Setiap perpindahan antarposisi merupakan gerakan kuda yang sah.
+5.  Untuk Closed Tour, kotak terakhir harus dapat terhubung kembali ke
+    kotak awal.
 
-    kembalikan candidates
-```
-
-## 5. Pembahasan Implementasi Program
-
-Implementasi algoritma utama berada pada `js/solver.js`. Bagian
-pentingnya dijelaskan berikut.
-
-### 5.1 Pembentukan Daftar Ketetanggaan
-
-Fungsi `buildAdjacencyList()` membuat daftar tetangga untuk setiap
-indeks kotak. Program mengubah indeks menjadi baris dan kolom,
-menerapkan delapan kemungkinan offset kuda, menyaring posisi di luar
-papan, lalu mengubah posisi yang sah kembali menjadi indeks.
-
-Hasilnya disimpan dalam `ADJACENCY`. Struktur tersebut digunakan oleh
-fungsi pencarian dan validasi.
-
-### 5.2 Menghitung Langkah Lanjutan
-
-Fungsi `countAvailableMoves(square, visited)` menelusuri tetangga dari
-suatu kotak dan menghitung berapa banyak yang belum dikunjungi. Nilai
-inilah yang digunakan sebagai skor Warnsdorff.
-
-### 5.3 Menyusun Kandidat
-
-Di dalam fungsi `search(current)`, program: 1. mengambil tetangga yang
-belum dikunjungi; 2. menghitung nilai `onward` setiap kandidat; 3.
-memberi nilai tie-break; 4. mengurutkan kandidat berdasarkan `onward`
-menaik, lalu tie-break.
-
-Dengan demikian, kandidat yang lebih terbatas dicoba lebih dahulu.
-
-### 5.4 Rekursi dan Backtracking
-
-Untuk setiap kandidat, program menandai `visited[next] = true` dan
-menambahkan indeks ke `path`. Kemudian `search(next)` dipanggil.
-
-Jika pencarian dari kandidat tersebut gagal, program menjalankan dua
-operasi pembatalan:
-
-``` javascript
-path.pop();
-visited[next] = false;
-```
-
-Kedua operasi harus dilakukan bersama. `path.pop()` menghapus langkah
-terakhir, sedangkan `visited[next] = false` mengizinkan kotak tersebut
-dipertimbangkan kembali melalui cabang lain.
-
-### 5.5 Pengendalian Pencarian
-
-Implementasi menggunakan `maxAttempts` dan `maxNodesPerAttempt` sebagai
-batas pengaman. Nilai bawaan masing-masing adalah 24 percobaan dan
-2.000.000 node per percobaan.
-
-Jika batas tercapai tanpa solusi, fungsi mengembalikan `null`. Artinya,
-solver tidak menemukan rute dalam batas pencarian yang diberikan; hal
-tersebut tidak otomatis membuktikan bahwa rute matematis tidak ada.
-
-### 5.6 Validasi Rute
-
-Fungsi `validateKnightTour(path, startIndex, closed)` memeriksa: 1. rute
-berupa array dengan panjang tepat 64; 2. elemen pertama sama dengan
-posisi awal; 3. seluruh 64 indeks unik; 4. setiap pasangan posisi
-berurutan merupakan tetangga legal; 5. untuk Closed Tour, posisi
-terakhir bertetangga dengan posisi awal.
-
-Validasi ini penting karena keberhasilan fungsi pencarian sebaiknya
-tidak hanya dinilai dari adanya array hasil, tetapi juga dari
-terpenuhinya seluruh aturan persoalan.
-
-## 6. Analisis Kompleksitas
-
-Misalkan (V=64) adalah jumlah kotak dan setiap kotak mempunyai paling
-banyak 8 tetangga.
-
-### 6.1 Kompleksitas Waktu
-
-Pada setiap tingkat rekursi, algoritma memilih satu dari sejumlah
-kandidat yang belum dikunjungi. Dalam kasus terburuk, pencarian
-Backtracking dapat menjelajahi banyak urutan gerakan. Batas atas kasar
-ruang pencarian bersifat faktorial terhadap jumlah simpul, atau dapat
-dinyatakan secara longgar sebagai eksponensial.
-
-Pengurutan kandidat pada satu node melibatkan paling banyak 8 tetangga.
-Karena derajat maksimum graf adalah konstan, biaya pengurutan lokal
-tersebut terbatas. Namun, jumlah node pencarian dapat tumbuh sangat
-besar.
-
-Warnsdorff mengubah urutan eksplorasi dan sering membantu menemukan
-solusi lebih cepat pada praktiknya. Heuristik ini tidak mengubah sifat
-kompleksitas terburuk Backtracking menjadi polinomial.
-
-### 6.2 Kompleksitas Ruang
-
-Struktur utama yang digunakan adalah: - adjacency list untuk 64 simpul
-dan paling banyak 8 sisi keluar per simpul; - array `visited` berukuran
-64; - array `path` berukuran paling banyak 64; - stack rekursi dengan
-kedalaman paling banyak 64.
-
-Dengan ukuran papan tetap 8 × 8, kebutuhan ruang struktur pencarian
-adalah (O(V+E)), dan karena (E`\leq `{=tex}8V), dapat disederhanakan
-menjadi (O(V)). Kedalaman rekursi juga paling banyak (O(V)).
-
-## 7. Pengujian dan Validasi
-
-### 7.1 Pengujian Otomatis
-
-Proyek menyediakan `tests/solver.test.js`. Pengujian menggunakan modul
-`node:assert/strict` dan memeriksa empat kasus:
-
-  Kasus   Posisi awal   Jenis tur
-  ------- ------------- -------------
-  1       A1            Open Tour
-  2       D4            Open Tour
-  3       H8            Closed Tour
-  4       E4            Closed Tour
-
-Untuk setiap kasus, pengujian memastikan: - solver mengembalikan
-hasil; - panjang rute adalah 64; - tidak ada indeks kotak yang
-berulang; - posisi pertama sesuai input; - `validateKnightTour()`
-mengembalikan `true`.
-
-Jalankan pengujian dari direktori proyek dengan:
+Pengujian otomatis tersedia pada `tests/solver.test.js` dan dapat
+dijalankan dengan:
 
 ``` bash
 npm test
 ```
 
-Pengujian ini merupakan empat kasus representatif, bukan pembuktian
-formal bahwa semua kemungkinan posisi awal dan konfigurasi akan selalu
-berhasil dalam batas percobaan yang ditetapkan.
+Empat kasus yang diuji adalah:
 
-### 7.2 Pengujian Manual
+  Posisi awal   Jenis Tour
+  ------------- -------------
+  A1            Open Tour
+  D4            Open Tour
+  H8            Closed Tour
+  E4            Closed Tour
 
-Pengujian manual dapat dilakukan melalui antarmuka web: 1. pilih posisi
-awal; 2. pilih Open Tour atau Closed Tour; 3. jalankan pencarian; 4.
-amati urutan angka, langkah per iterasi, dan garis rute; 5. periksa
-bahwa rute mengunjungi 64 kotak dan memenuhi jenis tur yang dipilih.
+**\[PLACEHOLDER GAMBAR 3 --- Screenshot terminal yang menunjukkan hasil
+`npm test` berhasil.\]**
 
-Untuk Closed Tour, visualisasi garis harus memperlihatkan hubungan
-penutup dari kotak terakhir ke kotak awal.
+## 6. Hasil Visualisasi
 
-### 7.3 Interpretasi Hasil
+Program menyediakan tiga cara untuk melihat hasil pencarian:
 
-Rute yang valid harus memenuhi semua aturan gerak kuda dan kunjungan
-tunggal. Jumlah langkah yang ditampilkan adalah 64 posisi kunjungan,
-bernomor dari 0 sampai 63. Pada Closed Tour, sisi penutup kembali ke
-posisi awal tidak dihitung sebagai kunjungan tambahan.
+1.  **Mode angka:** setiap kotak menampilkan urutan kunjungan dari 0
+    sampai 63.
+2.  **Mode iterasi:** pengguna dapat melihat perpindahan kuda langkah
+    demi langkah.
+3.  **Mode garis:** posisi-posisi yang dilalui kuda dihubungkan untuk
+    memperlihatkan bentuk rute.
 
-## 8. Arsitektur Program
+Ketiga tampilan tersebut menggunakan rute hasil algoritma yang sama.
+Visualisasi tidak melakukan pencarian ulang, melainkan menampilkan hasil
+yang telah diperoleh solver.
 
-Kode dipisahkan berdasarkan tanggung jawab agar algoritma tidak
-bercampur dengan antarmuka.
+**\[PLACEHOLDER GAMBAR 4 --- Screenshot hasil mode angka, dengan urutan
+0--63.\]**
 
-  -----------------------------------------------------------------------
-  Berkas                              Fungsi
-  ----------------------------------- -----------------------------------
-  `js/solver.js`                      Graf gerak kuda, Backtracking,
-                                      Warnsdorff, dan validasi.
+**\[PLACEHOLDER GAMBAR 5 --- Screenshot mode iterasi yang memperlihatkan
+posisi kuda pada salah satu langkah.\]**
 
-  `js/solver.worker.js`               Menjalankan solver melalui Web
-                                      Worker.
+**\[PLACEHOLDER GAMBAR 6 --- Screenshot mode garis yang memperlihatkan
+hubungan urutan langkah kuda.\]**
 
-  `js/board.js`                       Membentuk papan dan mengelola
-                                      representasi posisi.
+## 7. Analisis Singkat
 
-  `js/visualization.js`               Menggambar garis rute.
+Jumlah simpul pada graf adalah 64 dan setiap simpul memiliki paling
+banyak 8 tetangga. Backtracking dapat mencoba banyak kemungkinan urutan
+gerakan. Dalam kasus terburuk, jumlah kemungkinan pencarian dapat
+meningkat sangat besar.
 
-  `js/main.js`                        Mengelola input, kontrol, dan
-                                      komunikasi antarmodul.
+Warnsdorff membantu mengurangi pencarian yang tidak perlu dengan
+mendahulukan kotak yang memiliki pilihan lanjutan lebih sedikit. Namun,
+heuristik ini tidak menghilangkan kemungkinan jalan buntu. Karena itu,
+Backtracking tetap diperlukan untuk membatalkan pilihan yang gagal.
 
-  `css/style.css`                     Tampilan dan animasi antarmuka.
+Kebutuhan ruang digunakan untuk menyimpan adjacency list, penanda
+`visited`, urutan `path`, dan pemanggilan rekursif. Untuk (V) simpul dan
+(E) sisi, kebutuhan ruang struktur graf dan pencarian adalah (O(V+E)).
+Karena derajat maksimum graf ini adalah 8, kebutuhan tersebut dapat
+disederhanakan menjadi (O(V)).
 
-  `tests/solver.test.js`              Pengujian otomatis solver.
-  -----------------------------------------------------------------------
+## 8. Kesimpulan
 
-Penggunaan Web Worker memisahkan proses pencarian dari thread antarmuka.
-Dengan demikian, proses pencarian yang intensif tidak harus membuat
-kontrol visualisasi berhenti merespons.
+Knight's Tour dapat direpresentasikan sebagai persoalan lintasan atau
+siklus Hamilton pada graf gerakan kuda. Program menyelesaikannya
+menggunakan Backtracking yang dibantu heuristik Warnsdorff.
 
-## 9. Kesimpulan
+Backtracking memungkinkan program mencoba beberapa kemungkinan dan
+kembali ketika menemukan jalan buntu. Sementara itu, Warnsdorff
+mengutamakan kotak dengan jumlah langkah lanjutan paling sedikit agar
+pencarian lebih terarah. Hasil pencarian kemudian divalidasi untuk
+memastikan seluruh kotak dikunjungi tepat satu kali dan setiap
+perpindahan sesuai aturan gerakan kuda.
 
-Knight's Tour dapat dimodelkan sebagai persoalan lintasan Hamilton pada
-graf gerak kuda. Pada Open Tour, program mencari lintasan yang
-mengunjungi seluruh simpul tepat satu kali. Pada Closed Tour, lintasan
-juga harus memiliki sisi penutup dari simpul terakhir menuju simpul
-awal.
-
-Program menerapkan Backtracking untuk mengeksplorasi pilihan secara
-sistematis dan membatalkan pilihan ketika cabang tidak menghasilkan
-solusi. Heuristik Warnsdorff mengurutkan kandidat berdasarkan jumlah
-langkah lanjutan yang masih tersedia, sehingga kotak dengan pilihan
-lebih sedikit dicoba lebih dahulu. Tie-break pseudo-random yang
-menggunakan seed membantu memvariasikan urutan kandidat ketika skor
-Warnsdorff sama.
-
-Heuristik tidak menghilangkan kebutuhan Backtracking karena pilihan yang
-tampak paling baik secara lokal belum tentu menghasilkan solusi lengkap.
-Oleh sebab itu, validasi rute tetap diperlukan untuk memastikan panjang,
-keunikan simpul, legalitas perpindahan, dan syarat penutupan siklus.
+Dengan pemisahan antara solver dan visualisasi, proses algoritma dapat
+dipelajari tanpa tercampur dengan kode tampilan web.
 
 ## Referensi
 
 1.  P. J. Warnsdorff, *Des Räthsel der Springer-tour auf dem
     Schachbrete*, 1823.
 2.  Materi perkuliahan Teori Graf, Kelas Teori Graf B.
-3.  Kode sumber proyek Knight's Tour, khususnya `js/solver.js` dan
+3.  Kode sumber program Knight's Tour, khususnya `js/solver.js` dan
     `tests/solver.test.js`.
-
-------------------------------------------------------------------------
-
-**Catatan pengumpulan:** Lengkapi NRP dan nama dua anggota kelompok
-sebelum laporan dikumpulkan. Tambahkan tangkapan layar hasil program dan
-keluaran pengujian jika diminta oleh dosen.
