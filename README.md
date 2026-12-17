@@ -4,11 +4,11 @@
 
 **Kelompok 17 --- Kelas Teori Graf B**
 
-  No.   Nama                              NRP
-  ----- --------------------------------- ------------
-  1     Muhammad Rivaldi Sholihin         5025241188
-  2     Rafael Mulia Wiratama Simarmata   5025241196
-  3     Aqil Syafiq Dzaky                 5025241200
+ | No    | Nama                              | NRP          |
+ | ----- | --------------------------------- | ------------ |
+ | 1     | Muhammad Rivaldi Sholihin         | 5025241188   |
+ | 2     | Rafael Mulia Wiratama Simarmata   | 5025241196   |
+ | 3     | Aqil Syafiq Dzaky                 | 5025241200   |
 
 ------------------------------------------------------------------------
 
