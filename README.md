@@ -202,8 +202,4 @@ Backtracking memungkinkan program mencoba beberapa kemungkinan dan kembali ketik
 
 Dengan pemisahan antara solver dan visualisasi, proses algoritma dapat dipelajari tanpa tercampur dengan kode tampilan web.
 
-## Referensi
 
-1. P. J. Warnsdorff, *Des Räthsel der Springer-tour auf dem Schachbrete*, 1823.
-2. Materi perkuliahan Teori Graf, Kelas Teori Graf B.
-3. Kode sumber program Knight's Tour, khususnya `js/solver.js` dan `tests/solver.test.js`.
