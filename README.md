@@ -44,7 +44,8 @@ Program menyimpan hubungan antarkotak menggunakan **adjacency list**. Daftar ini
 
 Dalam teori graf, Open Tour berkaitan dengan **lintasan Hamilton**, sedangkan Closed Tour berkaitan dengan **siklus Hamilton**.
 
-**[PLACEHOLDER GAMBAR 1 — Papan catur 8 × 8 dan contoh kemungkinan gerakan kuda dari satu kotak.]**
+<img width="1407" height="860" alt="image" src="https://github.com/user-attachments/assets/75022b84-ab87-4787-9acc-628528da9292" />
+
 
 ## 3. Algoritma Penyelesaian
 
@@ -141,7 +142,8 @@ Selesai
 
 Pada implementasi, proses pencarian utama berada di `js/solver.js`. Fungsi `buildAdjacencyList()` membentuk daftar tetangga, `countAvailableMoves()` menghitung langkah lanjutan, dan fungsi pencarian rekursif mencoba serta membatalkan langkah.
 
-**[PLACEHOLDER GAMBAR 2 — Screenshot tampilan program saat pengguna memilih posisi awal kuda.]**
+<img width="1232" height="797" alt="image" src="https://github.com/user-attachments/assets/cff2c1f3-b303-460b-a46b-da0c5a397005" />
+
 
 ## 5. Validasi dan Pengujian
 
@@ -168,7 +170,8 @@ Empat kasus yang diuji adalah:
 | H8 | Closed Tour |
 | E4 | Closed Tour |
 
-**[PLACEHOLDER GAMBAR 3 — Screenshot terminal yang menunjukkan hasil `npm test` berhasil.]**
+<img width="1481" height="698" alt="image" src="https://github.com/user-attachments/assets/abd497e1-ba26-44f7-8c7f-3902e4f9268b" />
+
 
 ## 6. Hasil Visualisasi
 
@@ -180,11 +183,14 @@ Program menyediakan tiga cara untuk melihat hasil pencarian:
 
 Ketiga tampilan tersebut menggunakan rute hasil algoritma yang sama. Visualisasi tidak melakukan pencarian ulang, melainkan menampilkan hasil yang telah diperoleh solver.
 
-**[PLACEHOLDER GAMBAR 4 — Screenshot hasil mode angka, dengan urutan 0–63.]**
+**Mode Angka :**
+<img width="1226" height="783" alt="image" src="https://github.com/user-attachments/assets/514b4a43-50b0-4bc9-a774-aa6b4ad1b64a" />
 
-**[PLACEHOLDER GAMBAR 5 — Screenshot mode iterasi yang memperlihatkan posisi kuda pada salah satu langkah.]**
+**Mode Iterasi :**
+<img width="1242" height="786" alt="image" src="https://github.com/user-attachments/assets/40d19084-2788-489f-8526-c630298c0dc1" />
 
-**[PLACEHOLDER GAMBAR 6 — Screenshot mode garis yang memperlihatkan hubungan urutan langkah kuda.]**
+**Mode Garis :**
+<img width="1227" height="755" alt="image" src="https://github.com/user-attachments/assets/c7754412-8fde-41a4-bbde-e15974ea7f08" />
 
 ## 7. Analisis Singkat
 
