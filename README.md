@@ -33,11 +33,11 @@ dapat bergerak kembali ke posisi awal.
 ## 2. Pemodelan Knight's Tour sebagai Graf
 
 Papan catur 8 × 8 direpresentasikan sebagai graf:
-
+$$
 \[ G=(V,E) \]
-
--   \(V\) adalah 64 simpul yang mewakili kotak papan.
--   \(E\) adalah sisi yang menghubungkan dua kotak jika kuda dapat
+$$
+-   $$\(V\)$$ adalah 64 simpul yang mewakili kotak papan.
+-   $$\(E\)$$ adalah sisi yang menghubungkan dua kotak jika kuda dapat
     berpindah secara langsung.
 
 Gerakan kuda berbentuk dua kotak ke satu arah dan satu kotak ke arah
