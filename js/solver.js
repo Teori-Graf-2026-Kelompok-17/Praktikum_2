@@ -101,7 +101,7 @@ export function solveKnightTour(startIndex, options = {}) {
         path.push(next);
 
         // Pada langkah terakhir Closed Tour wajib dapat kembali ke kotak awal.
-        const closesAtEnd = path.length !== BOARD_CELLS || ADJACENCY[next].includes(startIndex);
+        const closesAtEnd = !closed || path.length !== BOARD_CELLS || ADJACENCY[next].includes(startIndex);
         if (closesAtEnd && search(next)) return true;
 
         path.pop();
